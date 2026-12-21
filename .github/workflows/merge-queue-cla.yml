@@ -1,0 +1,33 @@
+name: Merge queue CLA
+
+on:
+  merge_group:
+    types: [checks_requested]
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  license-cla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      statuses: write
+    steps:
+      - name: Report the required PR-level CLA check on the merge group
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.merge_group.head_sha }}
+        run: |
+          # CLA Assistant reports on PRs, not the synthetic merge commit. Only carry
+          # the status forward when main requires it before entry into the queue.
+          rules=$(gh api "repos/$GITHUB_REPOSITORY/rules/branches/main")
+          if ! jq -e 'any(.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[];
+            .context == "license/cla")' <<< "$rules" > /dev/null; then
+            echo '::error::Require license/cla on main before using the merge queue.'
+            exit 1
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" \
+            -f state=success \
+            -f context=license/cla \
+            -f description="CLA required on the pull requests in this merge group."

@@ -27,14 +27,17 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.11"
-      - name: Run hooks including Ruff and mypy
-        run: uv run --locked prek run --all-files --skip no-commit-to-branch --show-diff-on-failure
+      - name: Run hooks except the separate mypy matrix
+        run: uv run --locked prek run --all-files --skip no-commit-to-branch --skip mypy --show-diff-on-failure
       - name: Test without extension extras
         run: uv run --isolated --locked --no-default-groups --group test pytest
       - name: Build and check source distribution and wheel
         run: |
           uv build
           uvx twine@7.0.0 check --strict dist/*
+
+  type-check:
+    uses: $/.github/workflows/type-check.yml
 
   tests:
     strategy:
@@ -151,7 +154,7 @@ jobs:
   ci:
     name: CI
     if: always()
-    needs: [quality, tests, compatibility, coverage, codeql]
+    needs: [quality, type-check, tests, compatibility, coverage, codeql]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
