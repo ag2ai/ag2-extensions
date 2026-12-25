@@ -28,11 +28,11 @@ mypy *params:
 zizmor:
     uv run --locked zizmor --offline .github/workflows
 
-pre-commit-install:
+prek-install:
     uv run --locked prek install
 
-pre-commit:
+prek:
     uv run --locked prek run
 
-pre-commit-all:
+prek-all:
     uv run --locked prek run --all-files

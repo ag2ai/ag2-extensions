@@ -132,8 +132,9 @@ just lint                 # Run Ruff, formatting, and spelling checks
 just mypy                 # Type-check the package and tests
 just test                 # Install all extras and run pytest
 just test-cov             # Include branch coverage and write coverage.xml
-just pre-commit-all       # Run all prek hooks on tracked files
-just pre-commit-install   # Install Git hooks locally (optional)
+just prek                 # Run hooks on staged files
+just prek-all             # Run hooks on all tracked files
+just prek-install         # Install prek Git hooks locally (optional)
 ```
 
 To test one extension without installing the other SDKs:
