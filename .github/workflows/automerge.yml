@@ -1,0 +1,53 @@
+name: Dependabot auto-merge
+
+# API calls only. Never check out a PR or execute its code with write access.
+on:
+  pull_request_target: # zizmor: ignore[dangerous-triggers] -- only inspects GitHub metadata.
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions: {}
+
+jobs:
+  automerge:
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Enable auto-merge only for verified Dependabot commits
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          commits=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls/$PR/commits?per_page=100")
+          if ! jq -e --arg head "$HEAD_SHA" 'flatten | length > 0 and last.sha == $head and
+            all(.[]; .author.login == "dependabot[bot]" and .commit.verification.verified == true)' \
+            <<< "$commits" > /dev/null; then
+            # A maintainer push can leave auto-merge enabled. Recheck the live head and owner before disabling it.
+            pull=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR")
+            if jq -e --arg head "$HEAD_SHA" '.state == "open" and .head.sha == $head and
+              .auto_merge.enabled_by.login == "github-actions[bot]"' <<< "$pull" > /dev/null; then
+              gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --disable-auto
+            fi
+            echo 'Not a verified Dependabot head; leaving this PR for manual review.'
+            exit 0
+          fi
+          # gh pr merge --auto can merge immediately if there are no required checks.
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .allow_auto_merge)" != true ]]; then
+            echo 'Repository auto-merge is disabled.'
+            exit 0
+          fi
+          rules=$(gh api "repos/$GITHUB_REPOSITORY/rules/branches/main")
+          if ! jq -e '[.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context]
+            | index("CI") != null and index("license/cla") != null' <<< "$rules" > /dev/null; then
+            echo 'Require CI and license/cla on main before enabling auto-merge.'
+            exit 0
+          fi
+          gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --auto --squash --match-head-commit "$HEAD_SHA"
