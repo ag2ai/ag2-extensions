@@ -1,6 +1,9 @@
 <p align="center">
   <a href="https://github.com/ag2ai/ag2">
-    <img src="https://raw.githubusercontent.com/ag2ai/ag2/27b37494a6f72b1f8050f6bd7be9a7ff232cf749/website/static/img/ag2.svg" width="150" alt="AG2">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ag2ai/ag2/fc0150140989d588ad80df0a8c40fe8f5d46cbae/website/logo/ag2-white.svg">
+      <img src="https://raw.githubusercontent.com/ag2ai/ag2/fc0150140989d588ad80df0a8c40fe8f5d46cbae/website/logo/ag2.svg" width="150" alt="AG2">
+    </picture>
   </a>
 </p>
 
@@ -57,8 +60,7 @@ Replace `[monty]` with another extra or combine extras like `[monty,e2b]`. For T
 
 From a local checkout, use `python -m pip install .` for the base package or `python -m pip install ".[monty]"` for the examples below.
 
-> [!NOTE]
-> **Migrating from [AG2 1.4.4](https://github.com/ag2ai/ag2/tree/958b34a92bead1d361d16d9c45ff41b5db75ad82/ag2/extensions)?** Replace `ag2.extensions` with `ag2_extensions` in your imports. For example, `ag2.extensions.monty` becomes `ag2_extensions.monty`. Core imports such as `ag2.tools` stay the same.
+Import extensions from `ag2_extensions` (for example, `ag2_extensions.monty`) and core tools from `ag2.tools`.
 
 ### Run Python locally
 
