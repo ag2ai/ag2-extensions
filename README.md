@@ -25,6 +25,8 @@ from ag2_extensions.monty import MontyEnvironment
 tool = SandboxCodeTool(MontyEnvironment())
 ```
 
+Monty starts a fresh Python session for each call by default. To share Python state across successful calls in one agent turn, use `MontyEnvironment(scope="turn")`. This requires [AG2 turn state support](https://github.com/ag2ai/ag2/pull/3884), which is not available in AG2 1.4.4.
+
 ## Development
 
 Use [uv](https://docs.astral.sh/uv/) and [just](https://just.systems/) from the repository root:
