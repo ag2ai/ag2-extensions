@@ -1,0 +1,57 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-added-large-files
+        exclude: '^uv\.lock$'
+      - id: check-ast
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-case-conflict
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: no-commit-to-branch
+        stages: [pre-commit]
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: Ruff lint and license headers
+        entry: uv run --locked ruff check
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: Ruff format
+        entry: uv run --locked ruff format
+        language: system
+        types: [python]
+      - id: mypy
+        name: mypy
+        entry: uv run --locked mypy
+        language: system
+        files: '^(ag2_extensions/|tests/|pyproject\.toml$|uv\.lock$)'
+        pass_filenames: false
+      - id: codespell
+        name: codespell
+        entry: uv run --locked codespell
+        language: system
+        types: [text]
+        exclude: '^uv\.lock$'
+      - id: zizmor
+        name: zizmor
+        entry: uv run --locked zizmor --offline .github/workflows
+        language: system
+        files: '^\.github/workflows/'
+        pass_filenames: false
+  - repo: https://github.com/crate-ci/typos
+    rev: v1.30.3
+    hooks:
+      - id: typos
+        exclude: '^uv\.lock$'
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      - id: detect-secrets
+        exclude: '^(tests/|uv\.lock$)'
